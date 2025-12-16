@@ -1,0 +1,26 @@
+stages:
+  - check
+
+check_mergeable:
+  stage: check
+  script:
+    - echo "Checking if branch $CI_COMMIT_REF_NAME can be merged into develop without conflicts"
+    - git checkout develop
+    - git pull origin develop
+    - git merge --no-commit --no-ff $CI_COMMIT_REF_NAME
+    - git merge --abort
+  only:
+    - merge_requests
+  when: manual  # Run manually or adjust as needed
+
+check_rebasable:
+  stage: check
+  script:
+    - echo "Checking if branch $CI_COMMIT_REF_NAME can be rebased on develop without conflicts"
+    - git checkout -b temp_rebase $CI_COMMIT_REF_NAME
+    - git rebase develop
+    - git rebase --abort  # Clean up if successful, but if conflicts, it would have failed
+  only:
+    - merge_requests
+  when: manual  # Run manually or adjust as needed
+  allow_failure: true  # Since rebase might fail, but we want to check
